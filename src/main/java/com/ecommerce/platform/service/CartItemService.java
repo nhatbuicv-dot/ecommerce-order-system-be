@@ -62,4 +62,17 @@ public class CartItemService {
         return cartItemMapper.toCartItemResponse(cartItemRepository.save(cartItem));
     }
 
+    public void deleteCartItem(String cartItemId) {
+        CartItem cartItem = cartItemRepository.findById(cartItemId)
+                        .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
+
+        User currentUser = securityUtils.getCurrentUser();
+
+        if (!cartItem.getCart().getUser().getId().equals(currentUser.getId())) {
+            throw new AppException(ErrorCode.UNAUTHORIZED);
+        }
+
+        cartItemRepository.deleteById(cartItem.getId());
+    }
+
 }

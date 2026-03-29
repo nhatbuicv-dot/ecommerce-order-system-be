@@ -15,10 +15,7 @@ import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jose.crypto.MACVerifier;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -33,26 +30,22 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Slf4j
 public class AuthenticationService {
-    PasswordEncoder passwordEncoder;
-    UserRepository userRepository;
-    InvalidatedTokenRepository invalidatedTokenRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final UserRepository userRepository;
+    private final InvalidatedTokenRepository invalidatedTokenRepository;
 
-    @NonFinal
     @Value("${jwt.signerKey}")
-    protected String SIGNER_KEY;
+    private String SIGNER_KEY;
 
-    @NonFinal
     @Value("${jwt.valid-duration}")
-    protected long VALID_DURATION;
+    private long VALID_DURATION;
 
-    @NonFinal
     @Value("${jwt.refreshable-duration}")
-    protected long REFRESHABLE_DURATION;
+    private long REFRESHABLE_DURATION;
 
-    public String generateAccessToken(User user){
+    public String generateAccessToken(User user) {
         JWSHeader jwsHeader = new JWSHeader(JWSAlgorithm.HS256);
 
         JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
@@ -62,7 +55,7 @@ public class AuthenticationService {
                 .expirationTime(Date.from(Instant.now().plusSeconds(VALID_DURATION))) //instant.now là lấy thời điểm hiện tại , plusSeconds là cộng thêm 300s
                 .jwtID(UUID.randomUUID().toString())
                 .claim("type", "access")
-                .claim("scope",buildScope(user))
+                .claim("scope", buildScope(user))
                 .claim("username", user.getUsername())
                 .build();
 
@@ -79,7 +72,7 @@ public class AuthenticationService {
         }
     }
 
-    public String generateRefreshToken(User user){
+    public String generateRefreshToken(User user) {
         JWSHeader jwsHeader = new JWSHeader(JWSAlgorithm.HS256);
 
         JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
@@ -104,7 +97,7 @@ public class AuthenticationService {
         }
     }
 
-    public SignedJWT verifyToken (String token , String expectedType ) throws JOSEException, ParseException {
+    public SignedJWT verifyToken(String token, String expectedType) throws JOSEException, ParseException {
         JWSVerifier verifier = new MACVerifier(SIGNER_KEY.getBytes());// Tạo đối tượng verifier sử dụng thuật toán HMAC-SHA256 (HS256) và truyền vào secret key dùng để kiểm tra chữ ký
         SignedJWT signedJWT = SignedJWT.parse(token); // đọc và tách dữ liệu thành header.payload.signature
 
@@ -112,25 +105,24 @@ public class AuthenticationService {
 
         Date expiryTime = signedJWT.getJWTClaimsSet().getExpirationTime();
 
-        if(!verified || expiryTime.before(new Date())){ //nếu token ko hợp lệ hoặc hạn token hết trước thời gian hiện tại
+        if (!verified || expiryTime.before(new Date())) { //nếu token ko hợp lệ hoặc hạn token hết trước thời gian hiện tại
             throw new RuntimeException("Expired or invalid JWT token");
-        }
-        else if(invalidatedTokenRepository.existsById(signedJWT.getJWTClaimsSet().getJWTID())){ // nếu token nằm trong blacklist
+        } else if (invalidatedTokenRepository.existsById(signedJWT.getJWTClaimsSet().getJWTID())) { // nếu token nằm trong blacklist
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
 
         String type = signedJWT.getJWTClaimsSet().getStringClaim("type");
-        if(!expectedType.equals(type)){
+        if (!expectedType.equals(type)) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
 
         return signedJWT;
     }
 
-    public AuthenticationResponse authenticate(AuthenticationRequest authenticationRequest) {
+    public AuthenticationResponse login(AuthenticationRequest authenticationRequest) {
         var user = userRepository.findByUsername(authenticationRequest.getUsername()).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        if(!passwordEncoder.matches(authenticationRequest.getPassword(), user.getPassword())) {
+        if (!passwordEncoder.matches(authenticationRequest.getPassword(), user.getPassword())) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
         var accessToken = generateAccessToken(user);
@@ -145,32 +137,32 @@ public class AuthenticationService {
 
     public void logout(LogoutRequest logoutRequest) {
         try {
-            var signToken = verifyToken(logoutRequest.getToken(),"refresh");
+            var signToken = verifyToken(logoutRequest.getToken(), "refresh");
 
             String jit = signToken.getJWTClaimsSet().getJWTID();
             Date expiryTime = signToken.getJWTClaimsSet().getExpirationTime();
 
-            InvalidatedToken invalidatedToken= InvalidatedToken.builder()
+            InvalidatedToken invalidatedToken = InvalidatedToken.builder()
                     .id(jit)
                     .expiryTime(expiryTime)
                     .build();
 
             invalidatedTokenRepository.save(invalidatedToken);
 
-        }catch (Exception e){
-            throw new RuntimeException("Token already expiried");
+        } catch (Exception e) {
+            throw new RuntimeException("Token already expired");
         }
     }
 
     public AuthenticationResponse refreshToken(RefreshTokenRequest refreshTokenRequest) throws ParseException, JOSEException {
-        var signedJWT = verifyToken(refreshTokenRequest.getToken(),"refresh");
+        var signedJWT = verifyToken(refreshTokenRequest.getToken(), "refresh");
 
         String userId = signedJWT.getJWTClaimsSet().getSubject();
 
         User user = userRepository.findById(userId).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        String refreshtoken = generateRefreshToken(user);
         String accessToken = generateAccessToken(user);
+        String refreshToken = generateRefreshToken(user);
 
         String jit = signedJWT.getJWTClaimsSet().getJWTID();
         Date expiryTime = signedJWT.getJWTClaimsSet().getExpirationTime();
@@ -182,8 +174,8 @@ public class AuthenticationService {
         invalidatedTokenRepository.save(invalidatedToken);
 
         return AuthenticationResponse.builder()
-                .refreshToken(refreshtoken)
                 .accessToken(accessToken)
+                .refreshToken(refreshToken)
                 .build();
     }
 

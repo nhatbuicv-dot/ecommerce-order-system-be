@@ -7,6 +7,7 @@ import lombok.*;
         import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -39,4 +40,11 @@ public class User {
     String city;
     @ManyToMany
     Set<Role> roles;
+
+    LocalDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+    }
 }

@@ -42,6 +42,7 @@ public class CartService {
                 .build();
     }
 
+
     private Double calculateTotalPrice(Cart cart) {
         return cart.getCartItems().stream()
                 .mapToDouble(item -> item.getProductVariant().getPrice() * item.getQuantity())
