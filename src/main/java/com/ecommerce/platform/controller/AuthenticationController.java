@@ -28,7 +28,7 @@ public class AuthenticationController {
 
     @PostMapping("/login")
     ApiResponse<AuthenticationResponse> authenticate(@RequestBody AuthenticationRequest request) {
-        var result = authenticationService.authenticate(request);
+        var result = authenticationService.login(request);
         return ApiResponse.<AuthenticationResponse>builder().result(result).build();
     }
 
