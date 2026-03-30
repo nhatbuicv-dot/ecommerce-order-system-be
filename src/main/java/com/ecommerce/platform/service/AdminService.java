@@ -1,15 +1,23 @@
 package com.ecommerce.platform.service;
 
 import com.ecommerce.platform.dto.response.AdminOverviewResponse;
+import com.ecommerce.platform.dto.response.OrderListResponse;
+import com.ecommerce.platform.dto.response.OrderResponse;
+import com.ecommerce.platform.enums.OrderStatus;
 import com.ecommerce.platform.repository.OrderRepository;
 import com.ecommerce.platform.repository.ProductRepository;
 import com.ecommerce.platform.repository.UserRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -65,5 +73,12 @@ public class AdminService {
 
         if (prev <= 0) return 0;
         return ((curr - prev) / prev) * 100;
+    }
+
+
+    public Page<OrderListResponse> getListOrder (int page, int size , OrderStatus status) {
+        Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return orderRepository.getOrders( status , pageable ) ;
     }
 }
