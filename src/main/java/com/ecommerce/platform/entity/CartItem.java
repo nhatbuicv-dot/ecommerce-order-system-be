@@ -25,4 +25,5 @@ public class CartItem {
     ProductVariant productVariant;
 
     int quantity;
+
 }

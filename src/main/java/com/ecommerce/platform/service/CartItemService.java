@@ -29,9 +29,8 @@ public class CartItemService {
     CartItemRepository cartItemRepository;
     CartRepository cartRepository;
     SecurityUtils securityUtils;
+    MappingService mappingService;
 
-
-    // tạo và update
     public CartItemResponse upsertCartItem(CartItemRequest cartItemRequest) {
 
         var productVariant = productVariantRepository.findById(cartItemRequest.getProductVariantId())
@@ -52,19 +51,19 @@ public class CartItemService {
 
         if (existing != null) {
             existing.setQuantity(existing.getQuantity() + cartItemRequest.getQuantity());
-            return cartItemMapper.toCartItemResponse(cartItemRepository.save(existing));
+            return mappingService.toCartItemResponse(cartItemRepository.save(existing));
         }
 
         CartItem cartItem = cartItemMapper.toCartItem(cartItemRequest);
         cartItem.setProductVariant(productVariant);
         cartItem.setCart(cart);
 
-        return cartItemMapper.toCartItemResponse(cartItemRepository.save(cartItem));
+        return mappingService.toCartItemResponse(cartItemRepository.save(cartItem));
     }
 
     public void deleteCartItem(String cartItemId) {
         CartItem cartItem = cartItemRepository.findById(cartItemId)
-                        .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
 
         User currentUser = securityUtils.getCurrentUser();
 
@@ -74,5 +73,4 @@ public class CartItemService {
 
         cartItemRepository.deleteById(cartItem.getId());
     }
-
 }

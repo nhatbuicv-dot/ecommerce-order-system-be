@@ -21,5 +21,9 @@ public class ProductImage {
     @JoinColumn(name = "product_id", nullable = false)
     Product product;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "color_id", nullable = false)
+    Color color;
+
     String imageUrl;
 }

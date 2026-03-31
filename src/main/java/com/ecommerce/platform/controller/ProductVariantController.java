@@ -17,12 +17,12 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 public class ProductVariantController {
 
-    private final ProductVariantService productVariantService;
+    ProductVariantService productVariantService;
 
-    @PostMapping("/{productVariantId}")
-    ApiResponse<ProductVariantResponse> create (@RequestBody ProductVariantCreateRequest productVariantCreateRequest , @PathVariable String productVariantId) {
+    @PostMapping("/{productId}")
+    ApiResponse<ProductVariantResponse> create (@RequestBody ProductVariantCreateRequest productVariantCreateRequest , @PathVariable String productId) {
         return  ApiResponse.<ProductVariantResponse>builder()
-                .result(productVariantService.createProductVariant(productVariantCreateRequest, productVariantId))
+                .result(productVariantService.createProductVariant(productVariantCreateRequest, productId))
                 .build();
     }
 

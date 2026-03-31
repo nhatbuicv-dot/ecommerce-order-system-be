@@ -4,6 +4,7 @@ import com.ecommerce.platform.dto.request.ProductVariantCreateRequest;
 import com.ecommerce.platform.dto.response.ProductVariantResponse;
 import com.ecommerce.platform.entity.Color;
 import com.ecommerce.platform.entity.Product;
+import com.ecommerce.platform.entity.ProductImage;
 import com.ecommerce.platform.entity.ProductVariant;
 import com.ecommerce.platform.exception.AppException;
 import com.ecommerce.platform.exception.ErrorCode;
@@ -23,50 +24,74 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class ProductVariantService {
 
-
     ProductRepository productRepository;
     ProductVariantRepository productVariantRepository;
     ProductVariantMapper productVariantMapper;
-    private final ColorRepository colorRepository;
+    ColorRepository colorRepository;
+    MappingService mappingService;
 
     public ProductVariantResponse createProductVariant(ProductVariantCreateRequest request, String productId) {
 
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
 
-        var productVariant = productVariantMapper.toProductVariant(request);
-
-        Color color = colorRepository.findById(request.getColor().getId())
+        Color color = colorRepository.findById(request.getColorId())
                 .orElseThrow(() -> new AppException(ErrorCode.COLOR_NOT_FOUND));
 
+        ProductVariant productVariant = productVariantMapper.toProductVariant(request);
         productVariant.setColor(color);
-
         productVariant.setProduct(product);
+        productVariantRepository.save(productVariant);
 
-        return productVariantMapper.toProductVariantResponse(
-                productVariantRepository.save(productVariant)
-        );
+        if (request.getImageUrls() != null) {
+            for (String url : request.getImageUrls()) {
+                ProductImage image = ProductImage.builder()
+                        .imageUrl(url)
+                        .color(color)
+                        .build();
+                product.addImage(image);
+            }
+            productRepository.save(product);
+        }
+
+        product = productRepository.findById(productId)
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
+
+        return mappingService.toVariantResponse(productVariant, product.getImages());
     }
 
     public ProductVariantResponse updateProductVariant(ProductVariantCreateRequest request, String productVariantId) {
+
         ProductVariant productVariant = productVariantRepository.findById(productVariantId)
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_VARIANT_NOT_FOUND));
 
         productVariantMapper.updateProductVariant(productVariant, request);
 
-        return productVariantMapper.toProductVariantResponse(
-                productVariantRepository.save(productVariant)
-        );
+        if (request.getColorId() != null) {
+            Color color = colorRepository.findById(request.getColorId())
+                    .orElseThrow(() -> new AppException(ErrorCode.COLOR_NOT_FOUND));
+            productVariant.setColor(color);
+        }
+
+        productVariantRepository.save(productVariant);
+
+        Product product = productRepository.findById(productVariant.getProduct().getId())
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
+
+        return mappingService.toVariantResponse(productVariant, product.getImages());
     }
 
-    public void deleteProductVariant(String productVariantId){
+    public void deleteProductVariant(String productVariantId) {
         productVariantRepository.deleteById(productVariantId);
     }
 
-    public ProductVariantResponse getProductVariant(String productVariantId){
+    public ProductVariantResponse getProductVariant(String productVariantId) {
         ProductVariant productVariant = productVariantRepository.findById(productVariantId)
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_VARIANT_NOT_FOUND));
 
-        return productVariantMapper.toProductVariantResponse(productVariant);
+        Product product = productRepository.findById(productVariant.getProduct().getId())
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
+
+        return mappingService.toVariantResponse(productVariant, product.getImages());
     }
 }

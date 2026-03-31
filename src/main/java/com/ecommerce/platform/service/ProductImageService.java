@@ -30,7 +30,6 @@ public class ProductImageService {
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
 
         var productImage = productImageMapper.toProductImage(request);
-        productImage.setProduct(product);
 
         return productImageMapper.toProductImageResponse(
                 productImageRepository.save(productImage)

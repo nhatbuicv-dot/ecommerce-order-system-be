@@ -35,4 +35,5 @@ public class ProductVariant {
 
     int quantity;
     double price;
+
 }

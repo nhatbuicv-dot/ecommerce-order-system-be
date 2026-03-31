@@ -19,7 +19,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class Product {
+public class  Product {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -32,41 +32,37 @@ public class Product {
     String description;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "category_id")
     Category category;
 
     @Builder.Default
-    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL , orphanRemoval = true)
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     List<ProductVariant> variants = new ArrayList<>();
 
     @Builder.Default
-    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL , orphanRemoval = true)
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     List<ProductImage> images = new ArrayList<>();
 
     Double minPrice;
     Double maxPrice;
 
-    @Enumerated(EnumType.STRING)
-    private OrderStatus status = OrderStatus.PENDING;
-
-    public void addVariant(ProductVariant variant){
+    public void addVariant(ProductVariant variant) {
         variants.add(variant);
         variant.setProduct(this);
     }
 
-    public void addImage(ProductImage image){
+    public void addImage(ProductImage image) {
         images.add(image);
         image.setProduct(this);
     }
 
-    public void recalculatePrice(){
-        if(variants == null || variants.isEmpty()){
-            this.maxPrice = null ;
-            this.minPrice = null ;
+    public void recalculatePrice() {
+        if (variants == null || variants.isEmpty()) {
+            minPrice = null;
+            maxPrice = null;
+            return;
         }
 
-        this.minPrice = variants.stream().mapToDouble(value -> value.getPrice()).min().orElse(0.0);
-
-        this.maxPrice = variants.stream().mapToDouble(value -> value.getPrice()).max().orElse(0.0);
+        minPrice = variants.stream().mapToDouble(ProductVariant::getPrice).min().orElse(0);
+        maxPrice = variants.stream().mapToDouble(ProductVariant::getPrice).max().orElse(0);
     }
 }

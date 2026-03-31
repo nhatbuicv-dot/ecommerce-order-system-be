@@ -5,7 +5,6 @@ import com.ecommerce.platform.dto.response.CartItemResponse;
 import com.ecommerce.platform.dto.response.CartResponse;
 import com.ecommerce.platform.entity.Cart;
 import com.ecommerce.platform.entity.User;
-import com.ecommerce.platform.mapper.CartItemMapper;
 import com.ecommerce.platform.repository.CartRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -20,9 +19,10 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Slf4j
 public class CartService {
+
     CartRepository cartRepository;
     SecurityUtils securityUtils;
-    CartItemMapper cartItemMapper;
+    MappingService mappingService;
 
     public CartResponse getCart() {
         User user = securityUtils.getCurrentUser();
@@ -31,7 +31,7 @@ public class CartService {
                 .orElseGet(() -> cartRepository.save(Cart.builder().user(user).build()));
 
         List<CartItemResponse> itemResponses = cart.getCartItems().stream()
-                .map(cartItemMapper::toCartItemResponse)
+                .map(mappingService::toCartItemResponse)
                 .toList();
 
         return CartResponse.builder()
@@ -41,7 +41,6 @@ public class CartService {
                 .totalItems(cart.getCartItems().size())
                 .build();
     }
-
 
     private Double calculateTotalPrice(Cart cart) {
         return cart.getCartItems().stream()

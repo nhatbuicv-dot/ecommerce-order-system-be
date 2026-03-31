@@ -1,8 +1,11 @@
 package com.ecommerce.platform.dto.response;
 
 import com.ecommerce.platform.entity.Color;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
+
+import java.util.List;
 
 @Data
 @Builder
@@ -11,8 +14,9 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProductVariantResponse {
      String id;
-     ColorResponse color;
+     ProductColorVariantResponse color;
      String size;
      double price;
      int quantity;
+     List<ProductImageResponse> images;
 }

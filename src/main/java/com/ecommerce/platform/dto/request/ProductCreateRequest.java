@@ -15,6 +15,7 @@ public class ProductCreateRequest {
      String brand;
      String description;
      String categoryId;
-     List<String> images;
+
      List<ProductVariantCreateRequest> variants;
+     List<ProductImageCreateRequest> images;
 }

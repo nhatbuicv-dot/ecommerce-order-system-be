@@ -12,7 +12,7 @@ public class ProductListResponse {
      String id;
      String name;
      String brand;
-     String thumbnail;
      Double minPrice;
      Double maxPrice;
+     String imageUrl;
 }

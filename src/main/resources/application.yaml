@@ -26,7 +26,7 @@ spring:
 
 jwt:
   signerKey: "gbBX%wjlTtKWoy$90VJae1hJg1^/ugzzRlZuF01ccC8="
-  valid-duration: 300 # in second
+  valid-duration: 30000 # in second
   refreshable-duration: 36000 # in seconds
 
 logging:

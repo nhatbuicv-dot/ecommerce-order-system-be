@@ -9,7 +9,4 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface CartItemMapper {
     CartItem toCartItem(CartItemRequest cartItemRequest);
-
-    @Mapping(source = "productVariant.id", target = "productVariantId")
-    CartItemResponse toCartItemResponse(CartItem cartItem);
 }

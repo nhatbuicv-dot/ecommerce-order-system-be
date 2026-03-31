@@ -4,6 +4,8 @@ import com.ecommerce.platform.enums.OrderStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -37,10 +39,9 @@ public class Order {
     @Embedded
     ShippingAddress shippingAddress;
 
+    @CreationTimestamp
     LocalDateTime createdAt;
 
-    @PrePersist
-    protected void onCreate() {
-        createdAt = LocalDateTime.now();
-    }
+    @UpdateTimestamp
+    LocalDateTime updatedAt;
 }

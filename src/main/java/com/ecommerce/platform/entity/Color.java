@@ -17,5 +17,5 @@ public class Color {
     @GeneratedValue(strategy = GenerationType.UUID)
     String id;
     String name;
-    String code;
+    String hex;
 }

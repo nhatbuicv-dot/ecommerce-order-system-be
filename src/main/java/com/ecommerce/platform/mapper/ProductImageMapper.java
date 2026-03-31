@@ -9,7 +9,6 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface ProductImageMapper {
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "product", ignore = true)
     ProductImage toProductImage(ProductImageRequest request);
 
     ProductImageResponse toProductImageResponse(ProductImage productImage);

@@ -18,23 +18,23 @@ public interface ProductRepository extends JpaRepository<Product, String> {
     Page<Product> findAll(Pageable pageable);
 
     @Override
-    @EntityGraph(attributePaths = {"category", "variants", "images"})
+    @EntityGraph(attributePaths = {"category", "variants", "variants.color", "images", "images.color"})
     Optional<Product> findById(String id);
 
     @Query(
             value = """
-        SELECT new com.ecommerce.platform.dto.response.ProductListResponse(
-            p.id,
-            p.name,
-            p.brand,
-            MIN(i.imageUrl),
-            p.minPrice,
-            p.maxPrice
-        )
-        FROM Product p
-        LEFT JOIN p.images i
-        GROUP BY p.id, p.name, p.brand, p.minPrice, p.maxPrice
-    """,
+                        SELECT new com.ecommerce.platform.dto.response.ProductListResponse(
+                            p.id,
+                            p.name,
+                            p.brand,
+                            p.minPrice,
+                            p.maxPrice,
+                            MIN(img.imageUrl)
+                        )
+                        FROM Product p
+                        LEFT JOIN p.images img
+                        GROUP BY p.id, p.name, p.brand, p.minPrice, p.maxPrice
+                    """,
             countQuery = "SELECT COUNT(p) FROM Product p"
     )
     Page<ProductListResponse> getProductList(Pageable pageable);

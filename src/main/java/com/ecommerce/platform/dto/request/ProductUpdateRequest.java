@@ -20,6 +20,6 @@ public class ProductUpdateRequest {
     String categoryId;
 
     List<ProductVariantCreateRequest> variants;
-    List<String> images;
+    List<ProductImageCreateRequest> images;
 
 }
