@@ -40,6 +40,16 @@ public enum ErrorCode {
     //ORDER MODULE
     ORDER_NOT_FOUND(1021, "Order not found", HttpStatus.NOT_FOUND),
     ORDER_STATUS_NOT_ALLOWED_UPDATE(1022, "Cannot update the status in the current state.", HttpStatus.CONFLICT),
+
+    //PAYMENT MODULE
+    PAYMENT_NOT_FOUND(1023, "Payment not found", HttpStatus.NOT_FOUND),
+    PAYMENT_REQUEST_INVALID(1024, "Invalid payment request", HttpStatus.BAD_REQUEST),
+    PAYMENT_IDEMPOTENCY_KEY_REQUIRED(1025, "Idempotency key is required", HttpStatus.BAD_REQUEST),
+    PAYMENT_WEBHOOK_INVALID_SIGNATURE(1026, "Invalid webhook signature", HttpStatus.BAD_REQUEST),
+    PAYMENT_STATUS_INVALID(1027, "Invalid payment status", HttpStatus.BAD_REQUEST),
+    PAYMENT_PROVIDER_ERROR(1028, "Payment provider error", HttpStatus.BAD_GATEWAY),
+    PAYMENT_PROVIDER_CONFIG_INVALID(1029, "Payment provider config invalid", HttpStatus.INTERNAL_SERVER_ERROR),
+    PAYMENT_PROVIDER_NOT_SUPPORTED(1030, "Payment provider not supported", HttpStatus.BAD_REQUEST),
     ;
 
     ErrorCode(int code, String message, HttpStatusCode statusCode) {

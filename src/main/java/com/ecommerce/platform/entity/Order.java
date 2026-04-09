@@ -31,6 +31,9 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     List<OrderItem> orderItems = new ArrayList<>();
 
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    List<Payment> payments = new ArrayList<>();
+
     Double totalPrice;
 
     @Enumerated(EnumType.STRING) // lưu xuống database dưới dạng String

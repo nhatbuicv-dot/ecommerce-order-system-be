@@ -104,4 +104,22 @@ public class MappingService {
                 .images(toImageResponses(allImages, variant.getColor()))
                 .build();
     }
+
+    public PaymentResponse toResponse(Payment payment, String redirectUrl) {
+        return PaymentResponse.builder()
+                .paymentId(payment.getId())
+                .orderId(payment.getOrder().getId())
+                .provider(payment.getProvider())
+                .status(payment.getStatus())
+                .amount(payment.getAmount())
+                .currency(payment.getCurrency())
+                .redirectUrl(redirectUrl)
+                .providerTransactionId(payment.getProviderTransactionId())
+                .failureCode(payment.getFailureCode())
+                .failureMessage(payment.getFailureMessage())
+                .createdAt(payment.getCreatedAt())
+                .updatedAt(payment.getUpdatedAt())
+                .build();
+    }
+
 }
