@@ -74,4 +74,17 @@ public class ProductController {
                 .result(productService.getProducts(page, size, sortField, direction))
                 .build();
     }
+
+    @GetMapping("/list/{category}")
+    public ApiResponse<Page<ProductListResponse>> getProductByCategory(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "name") String sortField,
+            @RequestParam(defaultValue = "ASC") String direction,
+            @PathVariable String category
+    ) {
+        return ApiResponse.<Page<ProductListResponse>>builder()
+                .result(productService.getProductByCategory(page, size, sortField, direction, category))
+                .build();
+    }
 }

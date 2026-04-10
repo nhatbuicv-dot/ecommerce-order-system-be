@@ -7,6 +7,7 @@ import lombok.experimental.FieldDefaults;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +32,9 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     List<OrderItem> orderItems = new ArrayList<>();
 
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    List<Payment> payments = new ArrayList<>();
+
     Double totalPrice;
 
     @Enumerated(EnumType.STRING) // lưu xuống database dưới dạng String
@@ -40,8 +44,8 @@ public class Order {
     ShippingAddress shippingAddress;
 
     @CreationTimestamp
-    LocalDateTime createdAt;
+    Instant createdAt;
 
     @UpdateTimestamp
-    LocalDateTime updatedAt;
+    Instant updatedAt;
 }

@@ -4,6 +4,9 @@ server:
 spring:
   application:
     name: ecommerce-order-system
+  jackson:
+    time-zone: Asia/Ho_Chi_Minh
+    date-format: yyyy-MM-dd HH:mm:ss
 
 
   datasource:
@@ -34,4 +37,10 @@ logging:
     org.springframework.security: DEBUG
     com.ecommerce.platform: DEBUG
 
+payment:
+  vnpay:
+    tmn-code: "6XIUXCSG"
+    hash-secret: "UFQVLJAC9SLZL9OAAADACK43UITP1XLN"
+    pay-url: "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"
+    return-url: "http://localhost:8080/success"
 

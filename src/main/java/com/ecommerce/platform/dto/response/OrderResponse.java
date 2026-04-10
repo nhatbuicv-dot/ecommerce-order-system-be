@@ -5,6 +5,7 @@ import com.ecommerce.platform.entity.ShippingAddress;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -19,6 +20,6 @@ public class OrderResponse {
     String status;
     List<OrderItemResponse> orderItems;
     Double total;
-    LocalDateTime createdAt;
+    Instant createdAt;
     ShippingAddress shippingAddress;
 }
