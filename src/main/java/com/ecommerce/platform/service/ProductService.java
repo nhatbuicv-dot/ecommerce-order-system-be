@@ -162,4 +162,10 @@ public class ProductService {
         return productRepository.getProductList(pageable);
     }
 
+    public Page<ProductListResponse> getProductByCategory(int page, int size, String sortField, String direction , String category) {
+        Sort sort = Sort.by(direction.equalsIgnoreCase("DESC") ? Sort.Direction.DESC : Sort.Direction.ASC, sortField);
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return productRepository.getProductListByCategory(category ,pageable);
+    }
+
 }

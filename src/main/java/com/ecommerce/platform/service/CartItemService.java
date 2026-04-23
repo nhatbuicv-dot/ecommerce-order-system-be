@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -31,9 +32,9 @@ public class CartItemService {
     SecurityUtils securityUtils;
     MappingService mappingService;
 
-    public CartItemResponse upsertCartItem(CartItemRequest cartItemRequest) {
-
-        var productVariant = productVariantRepository.findById(cartItemRequest.getProductVariantId())
+    @Transactional
+    public CartItemResponse upsertCartItem(CartItemRequest request) {
+        var productVariant = productVariantRepository.findById(request.getProductVariantId())
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_VARIANT_NOT_FOUND));
 
         User user = securityUtils.getCurrentUser();
@@ -46,22 +47,27 @@ public class CartItemService {
                 });
 
         CartItem existing = cartItemRepository
-                .findByCartIdAndProductVariantId(cart.getId(), cartItemRequest.getProductVariantId())
+                .findByCartIdAndProductVariantId(cart.getId(), request.getProductVariantId())
                 .orElse(null);
 
         if (existing != null) {
-            existing.setQuantity(existing.getQuantity() + cartItemRequest.getQuantity());
-            return mappingService.toCartItemResponse(cartItemRepository.save(existing));
+            existing.setQuantity(request.getQuantity());
+
+            CartItem saved = cartItemRepository.save(existing);
+            return mappingService.toCartItemResponse(saved);
         }
 
-        CartItem cartItem = cartItemMapper.toCartItem(cartItemRequest);
+        CartItem cartItem = cartItemMapper.toCartItem(request);
         cartItem.setProductVariant(productVariant);
         cartItem.setCart(cart);
 
-        return mappingService.toCartItemResponse(cartItemRepository.save(cartItem));
+        CartItem saved = cartItemRepository.save(cartItem);
+        return mappingService.toCartItemResponse(saved);
     }
 
+    @Transactional
     public void deleteCartItem(String cartItemId) {
+
         CartItem cartItem = cartItemRepository.findById(cartItemId)
                 .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
 
@@ -71,6 +77,6 @@ public class CartItemService {
             throw new AppException(ErrorCode.UNAUTHORIZED);
         }
 
-        cartItemRepository.deleteById(cartItem.getId());
+        cartItemRepository.delete(cartItem);
     }
 }

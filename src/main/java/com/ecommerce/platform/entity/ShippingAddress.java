@@ -9,12 +9,14 @@ import lombok.experimental.FieldDefaults;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Embeddable
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@Embeddable
 public class ShippingAddress {
-    String firstName;
-    String lastName;
-    String phone;
-    String address;
-    String code;
+    private String firstName;
+    private String lastName;
+    private String address;
+    private String city;
+    private String country;
+    private String phone;
+    private String email;
 }

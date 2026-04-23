@@ -3,6 +3,7 @@ package com.ecommerce.platform.dto.response;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Data
@@ -19,6 +20,6 @@ public class ProductAdminResponse {
      String categoryName;
 
      int totalStock;
-     LocalDateTime createdAt;
-     LocalDateTime updatedAt;
+     Instant createdAt;
+     Instant updatedAt;
 }
