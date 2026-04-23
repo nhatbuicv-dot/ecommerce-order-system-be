@@ -5,6 +5,7 @@ import com.ecommerce.platform.enums.OrderStatus;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -16,7 +17,7 @@ import java.util.List;
 public class OrderListResponse {
     String id;
     String userName;
-    LocalDateTime createdAt;
+    Instant createdAt;
     OrderStatus status;
     Double total;
 }

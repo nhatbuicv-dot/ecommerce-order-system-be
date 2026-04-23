@@ -23,8 +23,7 @@ import java.time.LocalDateTime;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Slf4j
 public class AdminController {
-
-    private final AdminService adminService;
+    AdminService adminService;
 
     @GetMapping("/dashboard")
     public ApiResponse<AdminOverviewResponse> getDashboard() {
