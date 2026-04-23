@@ -21,8 +21,8 @@ public class UserRequest {
     @Size(min = 6, message = "PASSWORD_INVALID")
     String password;
 
-    String firstName;
-    String lastName;
+    String fullName;
+    String phoneNumber;
     LocalDate dob;
     String city;
 }

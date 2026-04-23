@@ -28,11 +28,11 @@ import java.util.List;
 @Slf4j
 public class OrderService {
 
-    private final SecurityUtils securityUtils;
-    private final CartRepository cartRepository;
-    private final OrderItemMapper orderItemMapper;
-    private final OrderRepository orderRepository;
-    private final ProductVariantRepository productVariantRepository;
+    SecurityUtils securityUtils;
+    CartRepository cartRepository;
+    OrderItemMapper orderItemMapper;
+    OrderRepository orderRepository;
+    ProductVariantRepository productVariantRepository;
 
     private Double calculateTotalPrice(Order order) {
         return order.getOrderItems().stream()
@@ -53,24 +53,20 @@ public class OrderService {
 
         var ship = orderRequest.getShippingAddress();
 
-        // tạo Order
         Order order = new Order();
         order.setUser(user);
-
         order.setShippingAddress(ship);
 
         List<OrderItem> orderItems = cart.getCartItems().stream().map(cartItem -> {
             var variant = cartItem.getProductVariant();
 
-            // check tồn kho
             if (variant.getQuantity() < cartItem.getQuantity()) {
                 throw new AppException(ErrorCode.OUT_OF_STOCK);
             }
 
-            // trừ tồn kho
-            variant.setQuantity(variant.getQuantity() - cartItem.getQuantity());
+            // KHÔNG trừ tồn kho ở đây - chỉ trừ khi thanh toán thành công
+            // variant.setQuantity(variant.getQuantity() - cartItem.getQuantity());
 
-            // chuyển cartItem sang orderItem , lưu orderId vào orderItem , lưu giá
             OrderItem item = orderItemMapper.toOrderItem(cartItem);
             item.setOrder(order);
             item.setPrice(variant.getPrice());
@@ -78,28 +74,48 @@ public class OrderService {
             return item;
         }).toList();
 
-        // gắn orderItem vào order
         order.setOrderItems(orderItems);
-
-
-        Double total = calculateTotalPrice(order);
-        order.setTotalPrice(total);
+        order.setTotalPrice(calculateTotalPrice(order));
 
         orderRepository.save(order);
 
-        // Clear cart
-        cart.getCartItems().clear();
-        cartRepository.save(cart);
+        // KHÔNG clear cart ở đây - chỉ clear khi thanh toán thành công
+        // cart.getCartItems().clear();
+        // cartRepository.save(cart);
 
         return OrderResponse.builder()
                 .id(order.getId())
                 .userId(user.getId())
                 .createdAt(order.getCreatedAt())
                 .orderItems(orderItemMapper.toOrderItemResponse(orderItems))
-                .total(total)
+                .total(order.getTotalPrice())
                 .status(order.getOrderStatus().toString())
                 .shippingAddress(ship)
                 .build();
+    }
+
+    // Thêm method mới để xử lý khi thanh toán thành công
+    @Transactional
+    public void confirmOrderAndClearCart(String orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
+
+        User user = order.getUser();
+        Cart cart = cartRepository.findByUserId(user.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.CART_NOT_FOUND));
+
+        // Trừ tồn kho
+        for (OrderItem orderItem : order.getOrderItems()) {
+            ProductVariant variant = orderItem.getProductVariant();
+            variant.setQuantity(variant.getQuantity() - orderItem.getQuantity());
+            productVariantRepository.save(variant);
+        }
+
+        // Clear cart
+        cart.getCartItems().clear();
+        cartRepository.save(cart);
+
+        orderRepository.save(order);
     }
 
     public OrderResponse getOrder(String orderId) {
@@ -122,10 +138,10 @@ public class OrderService {
 
     // admin update status
     @PreAuthorize("hasRole('ADMIN')")
-    public OrderResponse updateStatusOrder(String orderId , OrderStatus orderStatus){
+    public OrderResponse updateStatusOrder(String orderId, OrderStatus orderStatus) {
         Order order = orderRepository.findById(orderId).orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
 
-        if(order.getOrderStatus() == OrderStatus.CANCELLED || order.getOrderStatus() == OrderStatus.COMPLETED ){
+        if (order.getOrderStatus() == OrderStatus.CANCELLED || order.getOrderStatus() == OrderStatus.COMPLETED) {
             throw new AppException(ErrorCode.ORDER_STATUS_NOT_ALLOWED_UPDATE);
         }
 
@@ -147,7 +163,7 @@ public class OrderService {
 
     // user hủy order
     @Transactional
-    public void cancelOrder (String orderId){
+    public void cancelOrder(String orderId) {
         Order order = orderRepository.findById(orderId).orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
         if (order.getOrderStatus() == OrderStatus.SHIPPING ||
                 order.getOrderStatus() == OrderStatus.COMPLETED ||
@@ -160,11 +176,10 @@ public class OrderService {
     }
 
     // cộng lại tồn kho
-    public void handleReturnStock(Order order){
-        for(OrderItem orderItem: order.getOrderItems()){
+    public void handleReturnStock(Order order) {
+        for (OrderItem orderItem : order.getOrderItems()) {
             ProductVariant productVariant = orderItem.getProductVariant();
-
-            if(productVariant != null){
+            if (productVariant != null) {
                 int restoredQuantity = productVariant.getQuantity() + orderItem.getQuantity();
                 productVariant.setQuantity(restoredQuantity);
 

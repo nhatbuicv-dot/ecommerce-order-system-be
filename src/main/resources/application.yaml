@@ -11,7 +11,7 @@ spring:
 
   datasource:
     username: root
-    password: root
+    password: ${DB_PASSWORD}
     url: "jdbc:mysql://localhost:3306/ecommerce_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true"
     driver-class-name: "com.mysql.cj.jdbc.Driver"
 
@@ -28,8 +28,8 @@ spring:
         format_sql: true
 
 jwt:
-  signerKey: "gbBX%wjlTtKWoy$90VJae1hJg1^/ugzzRlZuF01ccC8="
-  valid-duration: 30000 # in second
+  signerKey: ${JWT_SIGNER_KEY}
+  valid-duration: 300 # in second
   refreshable-duration: 36000 # in seconds
 
 logging:
@@ -39,8 +39,8 @@ logging:
 
 payment:
   vnpay:
-    tmn-code: "6XIUXCSG"
-    hash-secret: "UFQVLJAC9SLZL9OAAADACK43UITP1XLN"
+    tmn-code: ${VNP_TMN_CODE}
+    hash-secret: ${VNP_HASH_SECRET}
     pay-url: "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"
-    return-url: "http://localhost:8080/success"
+    return-url: "http://localhost:3000/payment-result"
 

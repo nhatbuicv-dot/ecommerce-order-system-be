@@ -21,7 +21,7 @@ public enum ErrorCode {
     USERNAME_INVALID_FORMAT(1009, "Username invalid format", HttpStatus.BAD_REQUEST),
 
     //CATEGORY MODULE
-    CATEGORY_ALREADY_EXISTS(1010, "Category already existed", HttpStatus.CONFLICT),
+    CATEGORY_ALREADY_EXISTS(1010, "Category already ", HttpStatus.CONFLICT),
     CATEGORY_NOT_FOUND(1011, "Category not found", HttpStatus.NOT_FOUND),
 
     //PRODUCT MODULE
@@ -41,6 +41,7 @@ public enum ErrorCode {
     ORDER_NOT_FOUND(1021, "Order not found", HttpStatus.NOT_FOUND),
     ORDER_STATUS_NOT_ALLOWED_UPDATE(1022, "Cannot update the status in the current state.", HttpStatus.CONFLICT),
     ORDER_INVALID_FOR_PAYMENT(1023, "Order is not valid for payment", HttpStatus.BAD_REQUEST),
+    PENDING_ORDER_EXISTS(1024, "Order already existed", HttpStatus.BAD_REQUEST),
 
     //PAYMENT
     PAYMENT_NOT_FOUND(1024, "Payment not found", HttpStatus.NOT_FOUND),

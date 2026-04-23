@@ -44,6 +44,29 @@ public class PaymentService {
         }
     }
 
+    private PaymentResponse createNewPaymentLink(Payment payment, PaymentCreateRequest req) {
+
+        PaymentGateway gateway = paymentGatewayFactory.getGateway(payment.getProvider());
+
+        PaymentGatewayRequest gatewayRequest = PaymentGatewayRequest.builder()
+                .order(payment.getOrder())
+                .requestId(payment.getIdempotencyKey())
+                .returnUrl(req.getReturnUrl())
+                .orderInfo("Thanh toan don hang " + payment.getOrder().getId())
+                .bankCode(req.getBankCode())
+                .clientIp(req.getClientIp())
+                .build();
+
+        PaymentGatewayResult result = gateway.createPaymentLink(gatewayRequest);
+
+        if (StringUtils.hasText(result.getProviderTransactionId())) {
+            payment.setProviderTransactionId(result.getProviderTransactionId());
+            paymentRepository.save(payment);
+        }
+
+        return mappingService.toResponse(payment, result.getPaymentUrl());
+    }
+
     @Transactional
     public PaymentResponse createPayment(PaymentCreateRequest req, String idempotencyKey) {
         validate(req, idempotencyKey);
@@ -82,26 +105,5 @@ public class PaymentService {
         return createNewPaymentLink(payment, req);
     }
 
-    private PaymentResponse createNewPaymentLink(Payment payment, PaymentCreateRequest req) {
 
-        PaymentGateway gateway = paymentGatewayFactory.getGateway(payment.getProvider());
-
-        PaymentGatewayRequest gatewayRequest = PaymentGatewayRequest.builder()
-                .order(payment.getOrder())
-                .requestId(payment.getIdempotencyKey())
-                .returnUrl(req.getReturnUrl())
-                .orderInfo("Thanh toan don hang " + payment.getOrder().getId())
-                .bankCode(req.getBankCode())
-                .clientIp(req.getClientIp())
-                .build();
-
-        PaymentGatewayResult result = gateway.createPaymentLink(gatewayRequest);
-
-        if (StringUtils.hasText(result.getProviderTransactionId())) {
-            payment.setProviderTransactionId(result.getProviderTransactionId());
-            paymentRepository.save(payment);
-        }
-        
-        return mappingService.toResponse(payment, result.getPaymentUrl());
-    }
 }
