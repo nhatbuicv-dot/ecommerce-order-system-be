@@ -64,7 +64,7 @@ public class PaymentService {
             paymentRepository.save(payment);
         }
 
-        return mappingService.toResponse(payment, result.getPaymentUrl());
+        return mappingService.toPaymentResponse(payment, result.getPaymentUrl());
     }
 
     @Transactional

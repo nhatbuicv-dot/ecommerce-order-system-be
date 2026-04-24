@@ -20,22 +20,27 @@ public class ProductVariantController {
     ProductVariantService productVariantService;
 
     @PostMapping("/{productId}")
-    ApiResponse<ProductVariantResponse> create (@RequestBody ProductVariantCreateRequest productVariantCreateRequest , @PathVariable String productId) {
-        return  ApiResponse.<ProductVariantResponse>builder()
-                .result(productVariantService.createProductVariant(productVariantCreateRequest, productId))
+    ApiResponse<ProductVariantResponse> create(
+            @PathVariable String productId,
+            @RequestBody ProductVariantCreateRequest request
+    ) {
+        return ApiResponse.<ProductVariantResponse>builder()
+                .result(productVariantService.createProductVariant(request, productId))
                 .build();
     }
 
     @GetMapping("/{productVariantId}")
-    ApiResponse<ProductVariantResponse> getProductVariant(@PathVariable String productVariantId) {
+    ApiResponse<ProductVariantResponse> getById(@PathVariable String productVariantId) {
         return ApiResponse.<ProductVariantResponse>builder()
                 .result(productVariantService.getProductVariant(productVariantId))
                 .build();
     }
 
     @PutMapping("/{productVariantId}")
-    ApiResponse<ProductVariantResponse> update(@PathVariable String productVariantId,
-                                               @RequestBody ProductVariantCreateRequest request) {
+    ApiResponse<ProductVariantResponse> update(
+            @PathVariable String productVariantId,
+            @RequestBody ProductVariantCreateRequest request
+    ) {
         return ApiResponse.<ProductVariantResponse>builder()
                 .result(productVariantService.updateProductVariant(request, productVariantId))
                 .build();
@@ -48,6 +53,4 @@ public class ProductVariantController {
                 .result("Product variant has been deleted")
                 .build();
     }
-
-
 }

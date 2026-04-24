@@ -3,6 +3,7 @@ package com.ecommerce.platform.service;
 import com.ecommerce.platform.configuration.SecurityUtils;
 import com.ecommerce.platform.dto.request.OrderRequest;
 import com.ecommerce.platform.dto.response.OrderItemResponse;
+import com.ecommerce.platform.dto.response.OrderListResponse;
 import com.ecommerce.platform.dto.response.OrderResponse;
 import com.ecommerce.platform.entity.*;
 import com.ecommerce.platform.enums.OrderStatus;
@@ -17,6 +18,10 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
@@ -33,6 +38,7 @@ public class OrderService {
     OrderItemMapper orderItemMapper;
     OrderRepository orderRepository;
     ProductVariantRepository productVariantRepository;
+    MappingService mappingService;
 
     private Double calculateTotalPrice(Order order) {
         return order.getOrderItems().stream()
@@ -64,9 +70,6 @@ public class OrderService {
                 throw new AppException(ErrorCode.OUT_OF_STOCK);
             }
 
-            // KHÔNG trừ tồn kho ở đây - chỉ trừ khi thanh toán thành công
-            // variant.setQuantity(variant.getQuantity() - cartItem.getQuantity());
-
             OrderItem item = orderItemMapper.toOrderItem(cartItem);
             item.setOrder(order);
             item.setPrice(variant.getPrice());
@@ -79,10 +82,6 @@ public class OrderService {
 
         orderRepository.save(order);
 
-        // KHÔNG clear cart ở đây - chỉ clear khi thanh toán thành công
-        // cart.getCartItems().clear();
-        // cartRepository.save(cart);
-
         return OrderResponse.builder()
                 .id(order.getId())
                 .userId(user.getId())
@@ -94,29 +93,6 @@ public class OrderService {
                 .build();
     }
 
-    // Thêm method mới để xử lý khi thanh toán thành công
-    @Transactional
-    public void confirmOrderAndClearCart(String orderId) {
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
-
-        User user = order.getUser();
-        Cart cart = cartRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new AppException(ErrorCode.CART_NOT_FOUND));
-
-        // Trừ tồn kho
-        for (OrderItem orderItem : order.getOrderItems()) {
-            ProductVariant variant = orderItem.getProductVariant();
-            variant.setQuantity(variant.getQuantity() - orderItem.getQuantity());
-            productVariantRepository.save(variant);
-        }
-
-        // Clear cart
-        cart.getCartItems().clear();
-        cartRepository.save(cart);
-
-        orderRepository.save(order);
-    }
 
     public OrderResponse getOrder(String orderId) {
         Order order = orderRepository.findById(orderId).orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
@@ -136,30 +112,21 @@ public class OrderService {
                 .build();
     }
 
-    // admin update status
-    @PreAuthorize("hasRole('ADMIN')")
-    public OrderResponse updateStatusOrder(String orderId, OrderStatus orderStatus) {
-        Order order = orderRepository.findById(orderId).orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
+    public Page<OrderListResponse> getMyOrders(int page, int size) {
+        User user = securityUtils.getCurrentUser();
 
-        if (order.getOrderStatus() == OrderStatus.CANCELLED || order.getOrderStatus() == OrderStatus.COMPLETED) {
-            throw new AppException(ErrorCode.ORDER_STATUS_NOT_ALLOWED_UPDATE);
-        }
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        Page<Order> orders = orderRepository.findByUserId(user.getId(), pageable);
 
-        if (orderStatus == OrderStatus.CANCELLED) {
-            handleReturnStock(order);
-        }
-
-        order.setOrderStatus(orderStatus);
-        orderRepository.save(order);
-
-        return OrderResponse.builder()
+        return orders.map(order -> OrderListResponse.builder()
                 .id(order.getId())
-                .userId(order.getUser().getId())
-                .createdAt(order.getCreatedAt())
-                .status(order.getOrderStatus().toString())
+                .userName(user.getUsername())
                 .total(order.getTotalPrice())
-                .build();
+                .createdAt(order.getCreatedAt())
+                .status(order.getOrderStatus())
+                .build());
     }
+
 
     // user hủy order
     @Transactional
