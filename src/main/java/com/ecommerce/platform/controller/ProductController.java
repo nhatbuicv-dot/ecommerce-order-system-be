@@ -12,7 +12,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,42 +25,7 @@ public class ProductController {
 
     ProductService productService;
 
-    @PostMapping
-    ApiResponse<ProductResponse> createProduct (@RequestBody ProductCreateRequest productCreateRequest) {
-        return ApiResponse.<ProductResponse>builder()
-                .result(productService.createProduct(productCreateRequest))
-                .build();
-    }
-
-    @PostMapping("/list")
-    ApiResponse<List<ProductResponse>> createListProduct (@RequestBody List<ProductCreateRequest> productCreateRequest) {
-        return ApiResponse.<List<ProductResponse>>builder()
-                .result(productService.createListProduct(productCreateRequest))
-                .build();
-    }
-
-    @PutMapping("/{productId}")
-    ApiResponse<ProductResponse> updateProduct (@RequestBody @Valid ProductUpdateRequest productUpdateRequest , @PathVariable String productId) {
-        return ApiResponse.<ProductResponse>builder()
-                .result(productService.updateProduct(productUpdateRequest, productId))
-                .build();
-    }
-
-
-    @GetMapping("/{productId}")
-    ApiResponse<ProductResponse> getProduct (@PathVariable String productId) {
-        return ApiResponse.<ProductResponse>builder()
-                .result(productService.getProduct(productId))
-                .build();
-    }
-
-    @DeleteMapping("/{productId}")
-    ApiResponse<String> deleteProduct (@PathVariable String productId) {
-        productService.deleteProduct(productId);
-        return ApiResponse.<String>builder()
-                .result("Product has been deleted")
-                .build();
-    }
+    // ─── Public ──────────────────────────────────────────────────
 
     @GetMapping("/list")
     public ApiResponse<Page<ProductListResponse>> getAll(
@@ -76,7 +40,7 @@ public class ProductController {
     }
 
     @GetMapping("/list/{category}")
-    public ApiResponse<Page<ProductListResponse>> getProductByCategory(
+    public ApiResponse<Page<ProductListResponse>> getByCategory(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "name") String sortField,
@@ -85,6 +49,47 @@ public class ProductController {
     ) {
         return ApiResponse.<Page<ProductListResponse>>builder()
                 .result(productService.getProductByCategory(page, size, sortField, direction, category))
+                .build();
+    }
+
+    @GetMapping("/{productId}")
+    ApiResponse<ProductResponse> getById(@PathVariable String productId) {
+        return ApiResponse.<ProductResponse>builder()
+                .result(productService.getProduct(productId))
+                .build();
+    }
+
+    // ─── Admin ───────────────────────────────────────────────────
+
+    @PostMapping
+    ApiResponse<ProductResponse> create(@RequestBody ProductCreateRequest request) {
+        return ApiResponse.<ProductResponse>builder()
+                .result(productService.createProduct(request))
+                .build();
+    }
+
+    @PostMapping("/list")
+    ApiResponse<List<ProductResponse>> createBatch(@RequestBody List<ProductCreateRequest> requests) {
+        return ApiResponse.<List<ProductResponse>>builder()
+                .result(productService.createListProduct(requests))
+                .build();
+    }
+
+    @PutMapping("/{productId}")
+    ApiResponse<ProductResponse> update(
+            @PathVariable String productId,
+            @RequestBody @Valid ProductUpdateRequest request
+    ) {
+        return ApiResponse.<ProductResponse>builder()
+                .result(productService.updateProduct(request, productId))
+                .build();
+    }
+
+    @DeleteMapping("/{productId}")
+    ApiResponse<String> delete(@PathVariable String productId) {
+        productService.deleteProduct(productId);
+        return ApiResponse.<String>builder()
+                .result("Product has been deleted")
                 .build();
     }
 }

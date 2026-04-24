@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 public class CartController {
 
     CartService cartService;
-    private final CartItemService cartItemService;
+    CartItemService cartItemService;
 
     @GetMapping
     ApiResponse<CartResponse> getCart() {
@@ -28,10 +28,9 @@ public class CartController {
                 .build();
     }
 
-    @DeleteMapping("{cartItemId}")
-    ApiResponse<Void> deleteCart(@PathVariable String cartItemId) {
+    @DeleteMapping("/{cartItemId}")
+    ApiResponse<Void> deleteCartItem(@PathVariable String cartItemId) {
         cartItemService.deleteCartItem(cartItemId);
-        return ApiResponse.<Void>builder()
-                .build();
+        return ApiResponse.<Void>builder().build();
     }
 }
