@@ -24,29 +24,25 @@ import java.text.ParseException;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Slf4j
 public class AuthenticationController {
-
     AuthenticationService authenticationService;
 
     @PostMapping("/login")
-    ApiResponse<AuthenticationResponse> login(@RequestBody AuthenticationRequest request) {
+    ApiResponse<AuthenticationResponse> authenticate(@RequestBody AuthenticationRequest request) {
+        var result = authenticationService.login(request);
+        return ApiResponse.<AuthenticationResponse>builder().result(result).build();
+    }
+
+    @PostMapping("/logout")
+    ApiResponse<AuthenticationResponse> logout(@RequestBody LogoutRequest request) {
+        authenticationService.logout(request);
         return ApiResponse.<AuthenticationResponse>builder()
-                .result(authenticationService.login(request))
+                .result(null)
                 .build();
     }
 
     @PostMapping("/refresh")
-    ApiResponse<AuthenticationResponse> refresh(@RequestBody RefreshTokenRequest request)
-            throws ParseException, JOSEException {
-        return ApiResponse.<AuthenticationResponse>builder()
-                .result(authenticationService.refreshToken(request))
-                .build();
-    }
-
-    @PostMapping("/logout")
-    ApiResponse<String> logout(@RequestBody LogoutRequest request) {
-        authenticationService.logout(request);
-        return ApiResponse.<String>builder()
-                .message("Logged out successfully")
-                .build();
+    ApiResponse<AuthenticationResponse> refresh(@RequestBody RefreshTokenRequest request) throws ParseException, JOSEException {
+        var result = authenticationService.refreshToken(request);
+        return ApiResponse.<AuthenticationResponse>builder().result(result).build();
     }
 }

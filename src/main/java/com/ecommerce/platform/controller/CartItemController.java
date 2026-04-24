@@ -23,9 +23,9 @@ public class CartItemController {
     CartItemService cartItemService;
 
     @PostMapping
-    ApiResponse<CartItemResponse> addOrUpdate(@RequestBody CartItemRequest request) {
+    ApiResponse<CartItemResponse> upsert(@RequestBody CartItemRequest cartItemRequest) {
         return ApiResponse.<CartItemResponse>builder()
-                .result(cartItemService.upsertCartItem(request))
+                .result(cartItemService.upsertCartItem(cartItemRequest))
                 .build();
     }
 }

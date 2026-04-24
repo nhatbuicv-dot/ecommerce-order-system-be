@@ -18,8 +18,37 @@ import java.util.List;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class UserController {
-
     UserService userService;
+
+    @PostMapping
+    public ApiResponse<UserResponse> createUser(@RequestBody @Valid UserRequest userRequest) {
+        return ApiResponse.<UserResponse>builder()
+                .result(userService.createUser(userRequest))
+                .build();
+    }
+
+    @PutMapping("/update/{userId}")
+    public ApiResponse<UserResponse> updateUser(@RequestBody @Valid UserUpdate userUpdate, @PathVariable String userId) {
+        return ApiResponse.<UserResponse>builder()
+                .result(userService.updateUser(userUpdate,userId))
+                .build();
+    }
+
+    @DeleteMapping("/delete/{userId}")
+    public ApiResponse<String> deleteUser(@PathVariable String userId) {
+        userService.deleteUser(userId);
+
+        return ApiResponse.<String>builder()
+                .result("User has been deleted")
+                .build();
+    }
+
+    @GetMapping
+    public ApiResponse<List<UserResponse>> getUsers() {
+        return ApiResponse.<List<UserResponse>>builder()
+                .result(userService.getUsers())
+                .build();
+    }
 
     @GetMapping("/my-info")
     public ApiResponse<UserResponse> getMyInfo() {
@@ -28,35 +57,4 @@ public class UserController {
                 .build();
     }
 
-    @GetMapping
-    public ApiResponse<List<UserResponse>> getAll() {
-        return ApiResponse.<List<UserResponse>>builder()
-                .result(userService.getUsers())
-                .build();
-    }
-
-    @PostMapping
-    public ApiResponse<UserResponse> create(@RequestBody @Valid UserRequest request) {
-        return ApiResponse.<UserResponse>builder()
-                .result(userService.createUser(request))
-                .build();
-    }
-
-    @PutMapping("/{userId}")
-    public ApiResponse<UserResponse> update(
-            @PathVariable String userId,
-            @RequestBody @Valid UserUpdate request
-    ) {
-        return ApiResponse.<UserResponse>builder()
-                .result(userService.updateUser(request, userId))
-                .build();
-    }
-
-    @DeleteMapping("/{userId}")
-    public ApiResponse<String> delete(@PathVariable String userId) {
-        userService.deleteUser(userId);
-        return ApiResponse.<String>builder()
-                .result("User has been deleted")
-                .build();
-    }
 }

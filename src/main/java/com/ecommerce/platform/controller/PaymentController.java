@@ -22,7 +22,7 @@ import java.util.Map;
 public class PaymentController {
 
     PaymentService paymentService;
-    PaymentCallbackService paymentCallbackService;
+    private final PaymentCallbackService paymentCallbackService;
 
     @PostMapping
     ApiResponse<PaymentResponse> createPayment(
@@ -39,15 +39,19 @@ public class PaymentController {
         return paymentCallbackService.handleVnpayIpn(params);
     }
 
+    // Redirect browser về sau khi thanh toán → chỉ hiển thị kết quả cho user
     @GetMapping("/vnpay/return")
-    public void handleVnpayReturn(
-            @RequestParam Map<String, String> params,
-            HttpServletResponse response
-    ) throws IOException {
+    public void handleVnpayReturn(@RequestParam Map<String, String> params, HttpServletResponse response) throws IOException {
+        // 1. Cập nhật DB (Bạn đã làm thành công bước này rồi)
         String result = paymentCallbackService.handleVnpayReturn(params);
-        String status = "Thanh toan thanh cong".equals(result) ? "success" : "failed";
-        String txnRef = params.get("vnp_TxnRef");
 
-        response.sendRedirect("http://localhost:3000/payment-result?status=" + status + "&orderId=" + txnRef);
+        // 2. Xác định trạng thái để báo cho Frontend
+        String status = "Thanh toan thanh cong".equals(result) ? "success" : "failed";
+
+        // 3. Đẩy người dùng về Next.js (Cổng 3000)
+        // Bạn có thể đính kèm txnRef để Frontend gọi API lấy chi tiết đơn hàng nếu cần
+        String txnRef = params.get("vnp_TxnRef");
+        response.sendRedirect("http://localhost:3000/payment-result?status=" + status + "&id=" + txnRef);
     }
+
 }

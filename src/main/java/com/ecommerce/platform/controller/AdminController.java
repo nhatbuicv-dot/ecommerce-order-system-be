@@ -3,7 +3,6 @@ package com.ecommerce.platform.controller;
 import com.ecommerce.platform.dto.response.AdminOverviewResponse;
 import com.ecommerce.platform.dto.response.ApiResponse;
 import com.ecommerce.platform.dto.response.OrderListResponse;
-import com.ecommerce.platform.dto.response.OrderResponse;
 import com.ecommerce.platform.enums.OrderStatus;
 import com.ecommerce.platform.service.AdminService;
 import lombok.AccessLevel;
@@ -11,7 +10,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
 
@@ -36,23 +38,8 @@ public class AdminController {
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) OrderStatus status
     ) {
-        if (status != null) {
-            return ApiResponse.<Page<OrderListResponse>>builder()
-                    .result(adminService.getListOrder(page, size, status))
-                    .build();
-        }
         return ApiResponse.<Page<OrderListResponse>>builder()
-                .result(adminService.getAllOrder(page, size))
-                .build();
-    }
-
-    @PostMapping("/orders/{orderId}/status")
-    public ApiResponse<OrderResponse> updateOrderStatus(
-            @PathVariable String orderId,
-            @RequestParam OrderStatus status
-    ) {
-        return ApiResponse.<OrderResponse>builder()
-                .result(adminService.updateStatusOrder(orderId, status))
+                .result(adminService.getListOrder(page, size, status))
                 .build();
     }
 

@@ -105,7 +105,7 @@ public class MappingService {
                 .build();
     }
 
-    public PaymentResponse toPaymentResponse(Payment payment, String redirectUrl) {
+    public PaymentResponse toResponse(Payment payment, String redirectUrl) {
         return PaymentResponse.builder()
                 .paymentId(payment.getId())
                 .orderId(payment.getOrder().getId())
