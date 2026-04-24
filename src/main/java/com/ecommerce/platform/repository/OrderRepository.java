@@ -29,7 +29,9 @@ public interface OrderRepository extends JpaRepository<Order, String> {
     @Query("select new com.ecommerce.platform.dto.response.OrderListResponse (o.id , o.user.username , o.createdAt , o.orderStatus , o.totalPrice) from Order o where o.orderStatus = :status")
     Page<OrderListResponse> getOrders(@Param("status") OrderStatus status , Pageable pageable);
 
-    List<Order> findByUserIdAndOrderStatus(String userId, OrderStatus orderStatus);
+    @Query("SELECT new com.ecommerce.platform.dto.response.OrderListResponse(o.id, o.user.username, o.createdAt, o.orderStatus, o.totalPrice) FROM Order o")
+    Page<OrderListResponse> getAllOrder(Pageable pageable);
 
+    Page<Order> findByUserId(String userId, Pageable pageable);
 }
 // COALESCE giúp giá trị trả về ko bị null và sẽ được gán bằng 0

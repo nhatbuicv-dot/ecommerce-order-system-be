@@ -18,48 +18,42 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Slf4j
 public class CategoryController {
+
     CategoryService categoryService;
 
     @PostMapping
-    public ApiResponse<CategoryResponse> create (@RequestBody CategoryRequest categoryRequest) {
-        var result = categoryService.createCategory(categoryRequest);
-
+    public ApiResponse<CategoryResponse> create(@RequestBody CategoryRequest request) {
         return ApiResponse.<CategoryResponse>builder()
-                .result(result)
-                .build();
-    }
-
-    @PutMapping("/{categoryId}")
-    public ApiResponse<CategoryResponse> update (@RequestBody CategoryRequest categoryRequest,@PathVariable("categoryId")  String categoryId) {
-        var result = categoryService.updateCategory(categoryRequest,categoryId);
-
-        return ApiResponse.<CategoryResponse>builder()
-                .result(result)
+                .result(categoryService.createCategory(request))
                 .build();
     }
 
     @GetMapping
-    public ApiResponse<List<CategoryResponse>> get () {
-        var result = categoryService.getCategories();
-
+    public ApiResponse<List<CategoryResponse>> getAll() {
         return ApiResponse.<List<CategoryResponse>>builder()
-                .result(result)
+                .result(categoryService.getCategories())
                 .build();
     }
 
     @GetMapping("/{categoryId}")
-    public ApiResponse<CategoryResponse> get (@PathVariable("categoryId")  String categoryId) {
-        var result = categoryService.getCategory(categoryId);
-
+    public ApiResponse<CategoryResponse> getById(@PathVariable String categoryId) {
         return ApiResponse.<CategoryResponse>builder()
-                .result(result)
+                .result(categoryService.getCategory(categoryId))
                 .build();
     }
 
+    @PutMapping("/{categoryId}")
+    public ApiResponse<CategoryResponse> update(
+            @PathVariable String categoryId,
+            @RequestBody CategoryRequest request
+    ) {
+        return ApiResponse.<CategoryResponse>builder()
+                .result(categoryService.updateCategory(request, categoryId))
+                .build();
+    }
 
     @DeleteMapping("/{categoryId}")
-    public ApiResponse<CategoryResponse> delete (@PathVariable("categoryId")  String categoryId) {
-
+    public ApiResponse<CategoryResponse> delete(@PathVariable String categoryId) {
         return ApiResponse.<CategoryResponse>builder()
                 .result(categoryService.deleteCategory(categoryId))
                 .build();
