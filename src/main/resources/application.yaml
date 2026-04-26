@@ -29,8 +29,8 @@ spring:
 
 jwt:
   signerKey: ${JWT_SIGNER_KEY}
-  valid-duration: 300 # in second
-  refreshable-duration: 36000 # in seconds
+  valid-duration: 600        # 10 phút
+  refreshable-duration: 86400  # 1 ngày
 
 logging:
   level:

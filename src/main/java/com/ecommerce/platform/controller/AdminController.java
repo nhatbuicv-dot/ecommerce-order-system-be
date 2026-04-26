@@ -24,9 +24,12 @@ public class AdminController {
     AdminService adminService;
 
     @GetMapping("/dashboard")
-    public ApiResponse<AdminOverviewResponse> getDashboard() {
+    public ApiResponse<AdminOverviewResponse> getDashboard(
+            @RequestParam(required = false) String startDate,  // yyyy-MM-dd
+            @RequestParam(required = false) String endDate     // yyyy-MM-dd
+    ) {
         return ApiResponse.<AdminOverviewResponse>builder()
-                .result(adminService.getAdminOverview())
+                .result(adminService.getAdminOverview(startDate, endDate))
                 .build();
     }
 
