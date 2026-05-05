@@ -2,19 +2,22 @@ package com.ecommerce.platform.service;
 
 import com.ecommerce.platform.dto.request.ProductCreateRequest;
 import com.ecommerce.platform.dto.request.ProductUpdateRequest;
-import com.ecommerce.platform.dto.response.*;
+import com.ecommerce.platform.dto.response.PageResponse;
+import com.ecommerce.platform.dto.response.ProductListResponse;
+import com.ecommerce.platform.dto.response.ProductResponse;
 import com.ecommerce.platform.entity.*;
 import com.ecommerce.platform.exception.AppException;
 import com.ecommerce.platform.exception.ErrorCode;
 import com.ecommerce.platform.mapper.ProductMapper;
 import com.ecommerce.platform.mapper.ProductVariantMapper;
-import com.ecommerce.platform.repository.*;
+import com.ecommerce.platform.repository.CategoryRepository;
+import com.ecommerce.platform.repository.ColorRepository;
+import com.ecommerce.platform.repository.ProductRepository;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -153,19 +156,37 @@ public class ProductService {
         return mappingService.toProductResponse(product);
     }
 
-    public Page<ProductListResponse> getProducts(int page, int size, String sortField, String direction) {
+    public PageResponse<ProductListResponse> getProducts(int page, int size, String sortField, String direction) {
         Sort sort = Sort.by(
                 direction.equalsIgnoreCase("DESC") ? Sort.Direction.DESC : Sort.Direction.ASC,
                 sortField
         );
         Pageable pageable = PageRequest.of(page, size, sort);
-        return productRepository.getProductList(pageable);
+
+        var pageData = productRepository.getProductList(pageable);
+
+        return PageResponse.<ProductListResponse>builder()
+                .currentPage(page)
+                .pageSize(pageData.getSize())
+                .totalPage(pageData.getTotalPages())
+                .totalElements(pageData.getTotalElements())
+                .data(pageData.getContent())
+                .build();
     }
 
-    public Page<ProductListResponse> getProductByCategory(int page, int size, String sortField, String direction , String category) {
+    public PageResponse<ProductListResponse> getProductByCategory(int page, int size, String sortField, String direction, String category) {
         Sort sort = Sort.by(direction.equalsIgnoreCase("DESC") ? Sort.Direction.DESC : Sort.Direction.ASC, sortField);
         Pageable pageable = PageRequest.of(page, size, sort);
-        return productRepository.getProductListByCategory(category ,pageable);
+
+        var pageData = productRepository.getProductListByCategory(category, pageable);
+
+        return PageResponse.<ProductListResponse>builder()
+                .currentPage(page)
+                .pageSize(pageData.getSize())
+                .totalPage(pageData.getTotalPages())
+                .totalElements(pageData.getTotalElements())
+                .data(pageData.getContent())
+                .build();
     }
 
 }

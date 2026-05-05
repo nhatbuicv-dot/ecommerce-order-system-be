@@ -105,6 +105,21 @@ public class MappingService {
                 .build();
     }
 
+    public List<ProductVariantResponse> toVariantResponses(List<ProductVariant> variants, List<ProductImage> allImages) {
+        return variants.stream()
+                .map(variant -> ProductVariantResponse.builder()
+                        .id(variant.getId())
+                        .color(toColorResponse(variant.getColor()))
+                        .size(variant.getSize())
+                        .price(variant.getPrice())
+                        .quantity(variant.getQuantity())
+                        .images(toImageResponses(allImages, variant.getColor()))
+                        .build()
+                )
+                .toList();
+    }
+
+
     public PaymentResponse toPaymentResponse(Payment payment, String redirectUrl) {
         return PaymentResponse.builder()
                 .paymentId(payment.getId())

@@ -14,7 +14,6 @@ public interface CategoryMapper {
     Category toCategory(CategoryRequest categoryRequest);
 
 
-    @Mapping(target = "productCount" , ignore = true)
     CategoryResponse toCategoryResponse(Category category);
 
     @Mapping(target = "id" , ignore = true)

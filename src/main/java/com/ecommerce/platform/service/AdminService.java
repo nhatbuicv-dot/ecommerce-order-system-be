@@ -3,6 +3,7 @@ package com.ecommerce.platform.service;
 import com.ecommerce.platform.dto.response.AdminOverviewResponse;
 import com.ecommerce.platform.dto.response.OrderListResponse;
 import com.ecommerce.platform.dto.response.OrderResponse;
+import com.ecommerce.platform.dto.response.PageResponse;
 import com.ecommerce.platform.entity.Order;
 import com.ecommerce.platform.enums.OrderStatus;
 import com.ecommerce.platform.exception.AppException;
@@ -20,8 +21,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.util.List;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -34,24 +36,39 @@ public class AdminService {
     private final OrderService orderService;
 
     @PreAuthorize("hasRole('ADMIN')")
-    public AdminOverviewResponse getAdminOverview() {
-        LocalDateTime now = LocalDateTime.now();
-        LocalDateTime startOfMonth = now.withDayOfMonth(1).withHour(0).withMinute(0).minusSeconds(0); // ngày đầu tiên tháng (VD: 1/3/2026 00:00)
-        LocalDateTime startOfLastMonth = startOfMonth.minusMonths(1); // lấy startOfMonth trừ 1 tháng
-        LocalDateTime endOfLastMonth = startOfMonth.minusSeconds(1); // lấy startOfMonth trừ 1 s
+    public AdminOverviewResponse getAdminOverview(String startDate, String endDate) {
+        ZoneId zone = ZoneId.of("Asia/Ho_Chi_Minh");
+        ZonedDateTime now = ZonedDateTime.now(zone);
 
+        ZonedDateTime startOfMonth = now.withDayOfMonth(1)
+                .withHour(0).withMinute(0).withSecond(0).withNano(0);
+        ZonedDateTime endOfThisMonth = now;
+
+        if (startDate != null && !startDate.isEmpty()) {
+            startOfMonth = LocalDate.parse(startDate)
+                    .atStartOfDay(zone);
+        }
+        if (endDate != null && !endDate.isEmpty()) {
+            endOfThisMonth = LocalDate.parse(endDate)
+                    .atTime(23, 59, 59).atZone(zone);
+        }
+
+        ZonedDateTime startOfLastMonth = startOfMonth.minusMonths(1);
+        ZonedDateTime endOfLastMonth = startOfMonth.minusSeconds(1);
+
+        // Query
         Double totalRevenue = orderRepository.getTotalRevenue();
         Long totalOrder = orderRepository.count();
         Long totalCustomers = userRepository.count();
 
-        Double thisMonthRevenue = orderRepository.getRevenueBetween(startOfMonth, now);
-        Double lastMonthRevenue = orderRepository.getRevenueBetween(startOfLastMonth, endOfLastMonth);
+        Double thisMonthRevenue = orderRepository.getRevenueBetween(startOfMonth.toInstant(), endOfThisMonth.toInstant());
+        Double lastMonthRevenue = orderRepository.getRevenueBetween(startOfLastMonth.toInstant(), endOfLastMonth.toInstant());
 
-        Long thisMonthOrder = orderRepository.getTotalOrderBetween(startOfMonth, now);
-        Long lastMonthOrder = orderRepository.getTotalOrderBetween(startOfLastMonth, endOfLastMonth);
+        Long thisMonthOrder = orderRepository.getTotalOrderBetween(startOfMonth.toInstant(), endOfThisMonth.toInstant());
+        Long lastMonthOrder = orderRepository.getTotalOrderBetween(startOfLastMonth.toInstant(), endOfLastMonth.toInstant());
 
-        Long thisMonthCustomer = orderRepository.getTotalCustomerBetween(startOfMonth, now);
-        Long lastMonthCustomer = orderRepository.getTotalCustomerBetween(startOfLastMonth, endOfLastMonth);
+        Long thisMonthCustomer = orderRepository.getTotalCustomerBetween(startOfMonth.toInstant(), endOfThisMonth.toInstant());
+        Long lastMonthCustomer = orderRepository.getTotalCustomerBetween(startOfLastMonth.toInstant(), endOfLastMonth.toInstant());
 
         double revenueChange = calculateGrowth(thisMonthRevenue, lastMonthRevenue);
         double orderChange = calculateGrowth(thisMonthOrder, lastMonthOrder);
@@ -60,15 +77,12 @@ public class AdminService {
         Long totalProduct = productRepository.count();
 
         return AdminOverviewResponse.builder()
-                .totalRevenue(totalRevenue)
+                .totalRevenue(thisMonthRevenue != null ? thisMonthRevenue : 0)
                 .revenueChangePercent(revenueChange)
-
-                .totalCustomers(totalCustomers)
+                .totalCustomers(thisMonthCustomer != null ? thisMonthCustomer : 0)
                 .customersChangePercent(customerChange)
-
-                .totalOrders(totalOrder)
+                .totalOrders(thisMonthOrder != null ? thisMonthOrder : 0)
                 .ordersChangePercent(orderChange)
-
                 .totalProducts(totalProduct)
                 .build();
     }
@@ -81,19 +95,36 @@ public class AdminService {
         return ((curr - prev) / prev) * 100;
     }
 
-
     @PreAuthorize("hasRole('ADMIN')")
-    public Page<OrderListResponse> getListOrder (int page, int size , OrderStatus status) {
+    public PageResponse<OrderListResponse> getListOrder(int page, int size, OrderStatus status) {
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
         Pageable pageable = PageRequest.of(page, size, sort);
-        return orderRepository.getOrders( status , pageable ) ;
+
+        Page<OrderListResponse> pageData = orderRepository.getOrders(status, pageable);
+
+        return PageResponse.<OrderListResponse>builder()
+                .currentPage(page)
+                .pageSize(pageData.getSize())
+                .totalPage(pageData.getTotalPages())
+                .totalElements(pageData.getTotalElements())
+                .data(pageData.getContent()) // .getContent() trả về List<OrderListResponse>
+                .build();
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    public Page<OrderListResponse> getAllOrder (int page, int size){
-        Pageable pageable = PageRequest.of(page, size);
-        return orderRepository.getAllOrder(pageable);
+    public PageResponse<OrderListResponse> getAllOrder(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        Page<OrderListResponse> pageData = orderRepository.getAllOrder(pageable);
+
+        return PageResponse.<OrderListResponse>builder()
+                .currentPage(page)
+                .pageSize(pageData.getSize())
+                .totalPage(pageData.getTotalPages())
+                .totalElements(pageData.getTotalElements())
+                .data(pageData.getContent())
+                .build();
     }
+
 
     @PreAuthorize("hasRole('ADMIN')")
     public OrderResponse updateStatusOrder(String orderId, OrderStatus orderStatus) {

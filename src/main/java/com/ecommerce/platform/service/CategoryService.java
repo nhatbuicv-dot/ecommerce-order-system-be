@@ -1,7 +1,6 @@
 package com.ecommerce.platform.service;
 
 import com.ecommerce.platform.dto.request.CategoryRequest;
-import com.ecommerce.platform.dto.response.ApiResponse;
 import com.ecommerce.platform.dto.response.CategoryResponse;
 import com.ecommerce.platform.entity.Category;
 import com.ecommerce.platform.exception.AppException;
@@ -24,6 +23,7 @@ import java.util.List;
 @Slf4j
 public class CategoryService {
 
+
     CategoryRepository categoryRepository;
     CategoryMapper categoryMapper;
 
@@ -39,16 +39,13 @@ public class CategoryService {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    public CategoryResponse updateCategory(CategoryRequest categoryRequest ,String categoryId) {
+    public CategoryResponse updateCategory(CategoryRequest categoryRequest, String categoryId) {
         Category category = categoryRepository.findById(categoryId).orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_FOUND));
 
-        categoryMapper.updateCategory(category,categoryRequest);
+        categoryMapper.updateCategory(category, categoryRequest);
 
         categoryRepository.save(category);
-        return CategoryResponse.builder()
-                .name(category.getName())
-                .description(category.getDescription())
-                .build();
+        return CategoryResponse.builder().name(category.getName()).description(category.getDescription()).build();
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -63,7 +60,7 @@ public class CategoryService {
     }
 
     public CategoryResponse getCategory(String categoryId) {
-        Category category =categoryRepository.findById(categoryId).orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_FOUND));
+        Category category = categoryRepository.findById(categoryId).orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_FOUND));
         return categoryMapper.toCategoryResponse(category);
     }
 
