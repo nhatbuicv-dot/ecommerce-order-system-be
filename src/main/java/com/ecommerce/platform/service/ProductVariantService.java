@@ -16,7 +16,10 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -30,6 +33,7 @@ public class ProductVariantService {
     ColorRepository colorRepository;
     MappingService mappingService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     public ProductVariantResponse createProductVariant(ProductVariantCreateRequest request, String productId) {
 
         Product product = productRepository.findById(productId)
@@ -60,6 +64,7 @@ public class ProductVariantService {
         return mappingService.toVariantResponse(productVariant, product.getImages());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public ProductVariantResponse updateProductVariant(ProductVariantCreateRequest request, String productVariantId) {
 
         ProductVariant productVariant = productVariantRepository.findById(productVariantId)
@@ -81,6 +86,7 @@ public class ProductVariantService {
         return mappingService.toVariantResponse(productVariant, product.getImages());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public void deleteProductVariant(String productVariantId) {
         productVariantRepository.deleteById(productVariantId);
     }
@@ -93,5 +99,18 @@ public class ProductVariantService {
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
 
         return mappingService.toVariantResponse(productVariant, product.getImages());
+    }
+
+    public List<ProductVariantResponse> getProductVariantByProductId(String productId) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
+
+        List<ProductVariant> productVariant = productVariantRepository.findAllByProductId(productId);
+        if (productVariant.isEmpty()) {
+            throw new AppException(ErrorCode.PRODUCT_NOT_FOUND);
+        }
+
+        return mappingService.toVariantResponses(productVariant, product.getImages());
+
     }
 }

@@ -3,6 +3,7 @@ package com.ecommerce.platform.service;
 import com.ecommerce.platform.dto.response.AdminOverviewResponse;
 import com.ecommerce.platform.dto.response.OrderListResponse;
 import com.ecommerce.platform.dto.response.OrderResponse;
+import com.ecommerce.platform.dto.response.PageResponse;
 import com.ecommerce.platform.entity.Order;
 import com.ecommerce.platform.enums.OrderStatus;
 import com.ecommerce.platform.exception.AppException;
@@ -20,8 +21,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
-import java.time.*;
-import java.util.List;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -93,19 +95,36 @@ public class AdminService {
         return ((curr - prev) / prev) * 100;
     }
 
-
     @PreAuthorize("hasRole('ADMIN')")
-    public Page<OrderListResponse> getListOrder (int page, int size , OrderStatus status) {
+    public PageResponse<OrderListResponse> getListOrder(int page, int size, OrderStatus status) {
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
         Pageable pageable = PageRequest.of(page, size, sort);
-        return orderRepository.getOrders( status , pageable ) ;
+
+        Page<OrderListResponse> pageData = orderRepository.getOrders(status, pageable);
+
+        return PageResponse.<OrderListResponse>builder()
+                .currentPage(page)
+                .pageSize(pageData.getSize())
+                .totalPage(pageData.getTotalPages())
+                .totalElements(pageData.getTotalElements())
+                .data(pageData.getContent()) // .getContent() trả về List<OrderListResponse>
+                .build();
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    public Page<OrderListResponse> getAllOrder (int page, int size){
-        Pageable pageable = PageRequest.of(page, size);
-        return orderRepository.getAllOrder(pageable);
+    public PageResponse<OrderListResponse> getAllOrder(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        Page<OrderListResponse> pageData = orderRepository.getAllOrder(pageable);
+
+        return PageResponse.<OrderListResponse>builder()
+                .currentPage(page)
+                .pageSize(pageData.getSize())
+                .totalPage(pageData.getTotalPages())
+                .totalElements(pageData.getTotalElements())
+                .data(pageData.getContent())
+                .build();
     }
+
 
     @PreAuthorize("hasRole('ADMIN')")
     public OrderResponse updateStatusOrder(String orderId, OrderStatus orderStatus) {

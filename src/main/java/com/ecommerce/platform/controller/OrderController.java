@@ -4,7 +4,6 @@ import com.ecommerce.platform.dto.request.OrderRequest;
 import com.ecommerce.platform.dto.response.ApiResponse;
 import com.ecommerce.platform.dto.response.OrderListResponse;
 import com.ecommerce.platform.dto.response.OrderResponse;
-import com.ecommerce.platform.enums.OrderStatus;
 import com.ecommerce.platform.service.OrderService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -12,8 +11,6 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/order")

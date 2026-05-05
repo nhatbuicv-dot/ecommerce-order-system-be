@@ -3,6 +3,7 @@ package com.ecommerce.platform.controller;
 import com.ecommerce.platform.dto.request.UserRequest;
 import com.ecommerce.platform.dto.request.UserUpdate;
 import com.ecommerce.platform.dto.response.ApiResponse;
+import com.ecommerce.platform.dto.response.PageResponse;
 import com.ecommerce.platform.dto.response.UserResponse;
 import com.ecommerce.platform.service.UserService;
 import jakarta.validation.Valid;
@@ -10,8 +11,6 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/users")
@@ -29,9 +28,12 @@ public class UserController {
     }
 
     @GetMapping
-    public ApiResponse<List<UserResponse>> getAll() {
-        return ApiResponse.<List<UserResponse>>builder()
-                .result(userService.getUsers())
+    public ApiResponse<PageResponse<UserResponse>> getAll(
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page,
+            @RequestParam(value = "size", required = false, defaultValue = "10") int size
+    ) {
+        return ApiResponse.<PageResponse<UserResponse>>builder()
+                .result(userService.getUsers(page, size))
                 .build();
     }
 

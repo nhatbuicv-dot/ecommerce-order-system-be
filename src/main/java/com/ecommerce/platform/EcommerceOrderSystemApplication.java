@@ -9,7 +9,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 public class EcommerceOrderSystemApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(EcommerceOrderSystemApplication.class, args);
+ 		SpringApplication.run(EcommerceOrderSystemApplication.class, args);
 	}
 
 }
