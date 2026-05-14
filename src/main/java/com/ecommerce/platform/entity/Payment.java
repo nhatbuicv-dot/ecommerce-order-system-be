@@ -9,18 +9,11 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(
-        name = "payments",
-        indexes = {
-                @Index(name = "idx_payment_provider_transaction_id", columnList = "providerTransactionId"),
-                @Index(name = "idx_payment_provider_payment_intent_id", columnList = "providerPaymentIntentId")
-        }
-)
+@Table(name = "payments")
 @Getter
 @Setter
 @Builder

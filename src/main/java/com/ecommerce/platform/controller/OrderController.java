@@ -29,7 +29,7 @@ public class OrderController {
     }
 
     @GetMapping("/my-orders")
-    ApiResponse<Page<OrderListResponse>> getMyOrdersPaged(
+    ApiResponse<Page<OrderListResponse>> getMyOrdersPage(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {

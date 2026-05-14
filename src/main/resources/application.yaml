@@ -7,8 +7,7 @@ spring:
   jackson:
     time-zone: Asia/Ho_Chi_Minh
     date-format: yyyy-MM-dd HH:mm:ss
-
-
+  
   datasource:
     username: root
     password: ${DB_PASSWORD}

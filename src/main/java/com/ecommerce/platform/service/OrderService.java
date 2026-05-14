@@ -22,7 +22,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -66,7 +65,9 @@ public class OrderService {
         List<OrderItem> orderItems = cart.getCartItems().stream().map(cartItem -> {
             var variant = cartItem.getProductVariant();
 
-            if (variant.getQuantity() < cartItem.getQuantity()) {
+            int updated = productVariantRepository.decreaseStock(variant.getId(), cartItem.getQuantity(), variant.getVersion());
+
+            if (updated == 0) {
                 throw new AppException(ErrorCode.OUT_OF_STOCK);
             }
 

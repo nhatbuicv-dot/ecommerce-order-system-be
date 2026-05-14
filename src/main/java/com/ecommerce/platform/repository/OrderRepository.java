@@ -33,5 +33,7 @@ public interface OrderRepository extends JpaRepository<Order, String> {
     Page<OrderListResponse> getAllOrder(Pageable pageable);
 
     Page<Order> findByUserId(String userId, Pageable pageable);
+
+
 }
 // COALESCE giúp giá trị trả về ko bị null và sẽ được gán bằng 0

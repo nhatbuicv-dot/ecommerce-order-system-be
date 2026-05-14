@@ -1,9 +1,11 @@
 package com.ecommerce.platform.service;
 
 import com.ecommerce.platform.dto.response.VnpayIpnResponse;
+import com.ecommerce.platform.entity.Order;
 import com.ecommerce.platform.entity.Payment;
 import com.ecommerce.platform.enums.OrderStatus;
 import com.ecommerce.platform.enums.PaymentStatus;
+import com.ecommerce.platform.repository.OrderRepository;
 import com.ecommerce.platform.repository.PaymentRepository;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
@@ -22,14 +24,24 @@ import java.util.Map;
 public class PaymentCallbackService {
 
     PaymentRepository paymentRepository;
+    OrderRepository orderRepository;
+    OrderService orderService;
     VnpayGatewayService vnpayGatewayService;
+
+    // Helper: huỷ order + hoàn kho
+    private void cancelOrderAndReturnStock(Order order) {
+        if (order.getOrderStatus() == OrderStatus.PENDING) {
+            order.setOrderStatus(OrderStatus.CANCELLED);
+            orderService.handleReturnStock(order);
+            orderRepository.save(order);
+        }
+    }
 
     @Transactional
     public VnpayIpnResponse handleVnpayIpn(Map<String, String> params) {
 
         // 1. Verify chữ ký
         if (!vnpayGatewayService.verifyCallbackSignature(params)) {
-            log.warn("VNPAY IPN invalid signature");
             return new VnpayIpnResponse("97", "Invalid Checksum");
         }
 
@@ -75,6 +87,7 @@ public class PaymentCallbackService {
             payment.setStatus(PaymentStatus.FAILED);
             payment.setFailureCode(responseCode);
             payment.setFailureMessage(params.getOrDefault("vnp_OrderInfo", "Payment failed"));
+            cancelOrderAndReturnStock(payment.getOrder());
             log.info("Payment failed: txnRef={}, responseCode={}", txnRef, responseCode);
         }
 
@@ -85,7 +98,8 @@ public class PaymentCallbackService {
 
     @Transactional
     public String handleVnpayReturn(Map<String, String> params) {
-        // 1. Verify chữ ký trước
+
+        // 1. Verify chữ ký
         if (!vnpayGatewayService.verifyCallbackSignature(params)) {
             return "Chu ky khong hop le";
         }
@@ -94,20 +108,24 @@ public class PaymentCallbackService {
         String txnRef = params.get("vnp_TxnRef");
         String responseCode = params.get("vnp_ResponseCode");
 
-        // 3. Tìm và cập nhật Database (Tái sử dụng logic hoặc viết gọn lại)
+        // 3. Tìm payment
         Payment payment = paymentRepository.findByIdempotencyKey(txnRef).orElse(null);
-        if (payment != null && payment.getStatus() == PaymentStatus.PENDING) {
-            if ("00".equals(responseCode)) {
-                payment.setStatus(PaymentStatus.SUCCESS);
-                payment.getOrder().setOrderStatus(OrderStatus.COMPLETED);
-                paymentRepository.save(payment);
-                return "Thanh toan thanh cong";
-            } else {
-                payment.setStatus(PaymentStatus.FAILED);
-                paymentRepository.save(payment);
-                return "Thanh toan that bai";
-            }
+        if (payment == null || payment.getStatus() != PaymentStatus.PENDING) {
+            return "00".equals(responseCode) ? "Thanh toan thanh cong" : "Thanh toan that bai";
         }
+
+        // 4. Cập nhật theo kết quả
+        if ("00".equals(responseCode)) {
+            payment.setStatus(PaymentStatus.SUCCESS);
+            payment.getOrder().setOrderStatus(OrderStatus.COMPLETED);
+            log.info("VNPAY Return - Payment success: txnRef={}", txnRef);
+        } else {
+            payment.setStatus(PaymentStatus.FAILED);
+            cancelOrderAndReturnStock(payment.getOrder());
+            log.info("VNPAY Return - Payment failed: txnRef={}, responseCode={}", txnRef, responseCode);
+        }
+
+        paymentRepository.save(payment);
 
         return "00".equals(responseCode) ? "Thanh toan thanh cong" : "Thanh toan that bai";
     }

@@ -20,6 +20,9 @@ public class ProductVariant {
     @GeneratedValue(strategy = GenerationType.UUID)
     String id;
 
+    @Version
+    Long version;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id", nullable = false)
     Product product;
